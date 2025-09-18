@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: './', // Use relative paths for Electron compatibility
+  base: '/test-project-test/', // اسم المستودع بين /
   plugins: [react()],
   optimizeDeps: {
     exclude: ['lucide-react'],
