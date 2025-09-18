@@ -1,10 +1,35 @@
 import React, { useState } from 'react';
 
 const days = [
-  'Samedi', 'Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi'
+  'Samedi', 'Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'
 ];
 
 const EmploiDuTemps: React.FC = () => {
+  // تعديل جلسة
+  const [editSession, setEditSession] = useState<{ day: string, hour: string, idx: number } | null>(null);
+
+  const handleDeleteSession = (day: string, hour: string, idx: number) => {
+    setEmploi(prev => {
+      const sessions = prev[day]?.[hour] || [];
+      const newSessions = sessions.filter((_, i) => i !== idx);
+      return {
+        ...prev,
+        [day]: {
+          ...(prev[day] || {}),
+          [hour]: newSessions
+        }
+      };
+    });
+  };
+
+  const handleEditSession = (day: string, hour: string, idx: number) => {
+    const session = emploi[day]?.[hour]?.[idx];
+    if (session) {
+      setModal({ day, hour });
+      setForm({ ...session });
+      setEditSession({ day, hour, idx });
+    }
+  };
   const defaultHours = [
     '08:00 - 10:00', '10:00 - 12:00', '13:00 - 15:00', '15:00 - 17:00'
   ];
@@ -20,7 +45,6 @@ const EmploiDuTemps: React.FC = () => {
 
   // TODO: Fetch teachers/classes from DB
   const teachers = ['M. Dupont', 'Mme. Martin', 'M. Ahmed'];
-  const classes = ['1ère année', '2ème année', '3ème année'];
 
   const handleCellClick = (day: string, hour: string) => {
     setModal({ day, hour });
@@ -28,13 +52,29 @@ const EmploiDuTemps: React.FC = () => {
   };
 
   const handleAddSession = () => {
-    setEmploi(prev => ({
-      ...prev,
-      [modal!.day]: {
-        ...(prev[modal!.day] || {}),
-        [modal!.hour]: [ ...(prev[modal!.day]?.[modal!.hour] || []), { ...form } ]
-      }
-    }));
+    if (editSession) {
+      setEmploi(prev => {
+        const sessions = prev[editSession.day]?.[editSession.hour] || [];
+        const newSessions = [...sessions];
+        newSessions[editSession.idx] = { ...form };
+        return {
+          ...prev,
+          [editSession.day]: {
+            ...(prev[editSession.day] || {}),
+            [editSession.hour]: newSessions
+          }
+        };
+      });
+      setEditSession(null);
+    } else {
+      setEmploi(prev => ({
+        ...prev,
+        [modal!.day]: {
+          ...(prev[modal!.day] || {}),
+          [modal!.hour]: [ ...(prev[modal!.day]?.[modal!.hour] || []), { ...form } ]
+        }
+      }));
+    }
     setModal(null);
   };
 
@@ -43,10 +83,7 @@ const EmploiDuTemps: React.FC = () => {
     alert('Emploi du temps enregistré!');
   };
 
-  const handleDownloadPDF = () => {
-    // TODO: Générer PDF en français
-    alert('Téléchargement PDF...');
-  };
+  // Removed unused handleDownloadPDF function
 
   return (
     <div className="p-6">
@@ -86,7 +123,7 @@ const EmploiDuTemps: React.FC = () => {
         <table className="w-full border rounded-lg shadow-lg bg-white">
           <thead>
             <tr>
-              <th className="border px-6 py-4 bg-gray-100 text-lg text-gray-700">Jour</th>
+              <th className="border px-6 py-4 bg-gray-100 text-lg text-gray-700">Les jours</th>
               {hours.map(h => (
                 <th key={h} className="border px-6 py-4 bg-gray-100 text-lg text-gray-700">{h}</th>
               ))}
@@ -105,7 +142,19 @@ const EmploiDuTemps: React.FC = () => {
                     {emploi[day]?.[hour] && emploi[day][hour].length > 0 ? (
                       <ul className="space-y-2">
                         {emploi[day][hour].map((session, idx) => (
-                          <li key={idx} className="border rounded-lg p-2 bg-blue-50 flex flex-col gap-1 shadow-sm">
+                          <li key={idx} className="border rounded-lg p-2 bg-blue-50 flex flex-col gap-1 shadow-sm relative">
+                            <div className="absolute top-1 right-2 flex gap-1">
+                              <button
+                                className="text-xs text-gray-400 hover:text-red-600 px-1 rounded focus:outline-none"
+                                title="Supprimer"
+                                onClick={e => { e.stopPropagation(); handleDeleteSession(day, hour, idx); }}
+                              >✕</button>
+                              <button
+                                className="text-xs text-gray-400 hover:text-blue-600 px-1 rounded focus:outline-none"
+                                title="Modifier"
+                                onClick={e => { e.stopPropagation(); handleEditSession(day, hour, idx); }}
+                              >✎</button>
+                            </div>
                             <span className="font-semibold text-blue-800">{session.teacher}</span>
                             <span className="text-xs text-gray-700">{session.class}</span>
                             <span className="text-xs text-gray-500">Salle: {session.room}</span>
@@ -151,9 +200,9 @@ const EmploiDuTemps: React.FC = () => {
             const columns = [{ header: 'Heure/Jour', dataKey: 'hour' }, ...days.map(day => ({ header: day, dataKey: day }))];
             // Prepare table rows
             const rows = hours.map(hour => {
-              const row: any = { hour };
+              const row: Record<string, string> = { hour };
               days.forEach(day => {
-                const sessions = emploi[day]?.[hour] || [];
+                  const sessions = emploi[day]?.[hour] || [];
                 if (sessions.length > 0) {
                   row[day] = sessions.map(s => `• ${s.teacher}\n${s.class}\nSalle: ${s.room}`).join('\n---\n');
                 } else {
@@ -162,16 +211,16 @@ const EmploiDuTemps: React.FC = () => {
               });
               return row;
             });
-            autoTable(doc, {
+              autoTable(doc, {
               head: [columns.map(col => col.header)],
               body: rows.map(row => columns.map(col => row[col.dataKey])),
               startY: 25,
               styles: {
-                cellPadding: 2,
-                fontSize: 9,
-                valign: 'top',
-                halign: 'center',
-                minCellHeight: 14,
+                  cellPadding: 2,
+                  fontSize: 9,
+                  valign: 'top',
+                  halign: 'center',
+                  minCellHeight: 14,
               },
               headStyles: {
                 fillColor: [41, 128, 185],
@@ -182,7 +231,7 @@ const EmploiDuTemps: React.FC = () => {
                 fillColor: [245, 245, 245],
               },
               columnStyles: {
-                0: { cellWidth: 32 },
+                  0: { cellWidth: 32 },
               },
             });
             doc.save('emploi-du-temps.pdf');

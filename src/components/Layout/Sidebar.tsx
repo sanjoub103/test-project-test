@@ -23,14 +23,14 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout }) => {
   const isRTL = I18nManager.isRTL();
 
   const menuItems = [
-    { path: '/', icon: LayoutDashboard, label: I18nManager.t('dashboard') },
-    { path: '/students', icon: Users, label: I18nManager.t('students') },
-    { path: '/teachers', icon: GraduationCap, label: I18nManager.t('teachers') },
-    { path: '/finance', icon: DollarSign, label: I18nManager.t('finance') },
-    { path: '/attendance', icon: Calendar, label: I18nManager.t('attendance') },
-    { path: '/emploi', icon: Calendar, label: 'Emploi du temps' },
-    { path: '/expenses', icon: Receipt, label: I18nManager.t('expenses') },
-    { path: '/reports', icon: FileText, label: I18nManager.t('reports') },
+  { path: '/', icon: LayoutDashboard, label: I18nManager.t('dashboard') },
+  { path: '/students', icon: Users, label: I18nManager.t('students') },
+  { path: '/teachers', icon: GraduationCap, label: I18nManager.t('teachers') },
+  { path: '/finance', icon: DollarSign, label: I18nManager.t('finance') },
+  { path: '/attendance', icon: Calendar, label: I18nManager.t('attendance') },
+  { path: '/emploi', icon: Calendar, label: I18nManager.t('emploiDuTemps') },
+  { path: '/expenses', icon: Receipt, label: I18nManager.t('expenses') },
+  { path: '/reports', icon: FileText, label: I18nManager.t('reports') },
   ];
 
   const isActive = (path: string) => {
@@ -43,7 +43,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout }) => {
       <div className="p-6 border-b border-gray-700">
         <h1 className="text-2xl font-bold text-center text-red-500">TCC</h1>
         <p className="text-sm text-gray-400 text-center mt-2">
-          Training Coaching Center
+          {I18nManager.t('centerName')}
         </p>
       </div>
 

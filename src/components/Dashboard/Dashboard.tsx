@@ -138,7 +138,7 @@ const Dashboard: React.FC = () => {
         
         {/* Alerts */}
         <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Alerts</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">{I18nManager.t('alerts')}</h3>
           <div className="space-y-3">
             {unpaidStudents.length > 0 && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -146,10 +146,10 @@ const Dashboard: React.FC = () => {
                   <AlertTriangle size={20} className="text-red-500 mr-3" />
                   <div>
                     <p className="text-sm font-medium text-red-800">
-                      {unpaidStudents.length} student(s) with unpaid status
+                      {unpaidStudents.length} {I18nManager.t('unpaidStudentsAlert')}
                     </p>
                     <p className="text-xs text-red-600">
-                      These students are marked as unpaid and may need follow-up
+                      {I18nManager.t('unpaidStudentsDesc')}
                     </p>
                   </div>
                 </div>
@@ -162,10 +162,10 @@ const Dashboard: React.FC = () => {
                   <AlertTriangle size={20} className="text-orange-500 mr-3" />
                   <div>
                     <p className="text-sm font-medium text-orange-800">
-                      Negative Profit
+                      {I18nManager.t('negativeProfit')}
                     </p>
                     <p className="text-xs text-orange-600">
-                      Expenses exceed revenue this month
+                      {I18nManager.t('negativeProfitDesc')}
                     </p>
                   </div>
                 </div>
@@ -178,10 +178,10 @@ const Dashboard: React.FC = () => {
                   <TrendingUp size={20} className="text-green-500 mr-3" />
                   <div>
                     <p className="text-sm font-medium text-green-800">
-                      All Good!
+                      {I18nManager.t('allGood')}
                     </p>
                     <p className="text-xs text-green-600">
-                      No critical issues at the moment
+                      {I18nManager.t('noCriticalIssues')}
                     </p>
                   </div>
                 </div>

@@ -11,6 +11,7 @@ import { db } from '../../utils/database';
 
 
 const StudentTable: React.FC = () => {
+  const [sortBy, setSortBy] = useState<{ key: string; order: 'asc' | 'desc' } | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [students, setStudents] = useState<Student[]>([]);
   const [filteredStudents, setFilteredStudents] = useState<Student[]>([]);
@@ -31,6 +32,37 @@ const StudentTable: React.FC = () => {
 
   const filterStudents = React.useCallback(() => {
     let filtered = students;
+    // ترتيب حسب العمود المختار
+    if (sortBy) {
+      filtered = [...filtered].sort((a, b) => {
+        let aValue: string | number = '';
+        let bValue: string | number = '';
+        switch (sortBy.key) {
+          case 'class':
+            aValue = a.class;
+            bValue = b.class;
+            break;
+          case 'paymentType':
+            aValue = a.paymentType;
+            bValue = b.paymentType;
+            break;
+          case 'lastPaymentDate':
+            aValue = a.lastPaymentDate ? new Date(a.lastPaymentDate).getTime() : 0;
+            bValue = b.lastPaymentDate ? new Date(b.lastPaymentDate).getTime() : 0;
+            break;
+          case 'paymentStatus':
+            aValue = a.paymentStatus;
+            bValue = b.paymentStatus;
+            break;
+          default:
+            aValue = '';
+            bValue = '';
+        }
+        if (aValue < bValue) return sortBy.order === 'asc' ? -1 : 1;
+        if (aValue > bValue) return sortBy.order === 'asc' ? 1 : -1;
+        return 0;
+      });
+    }
     if (searchTerm) {
       filtered = filtered.filter(student =>
         student.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -52,7 +84,7 @@ const StudentTable: React.FC = () => {
       filtered = filtered.filter(student => student.paymentStatus === selectedPaymentStatus);
     }
     setFilteredStudents(filtered);
-  }, [students, searchTerm, selectedClass, selectedBranch, selectedTeacher, selectedPaymentStatus]);
+  }, [students, searchTerm, selectedClass, selectedBranch, selectedTeacher, selectedPaymentStatus, sortBy]);
 
   useEffect(() => {
     loadStudents();
@@ -280,20 +312,48 @@ const StudentTable: React.FC = () => {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   {I18nManager.t('fullName')}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none hover:text-red-600"
+                  onClick={() => setSortBy({ key: 'class', order: sortBy?.key === 'class' && sortBy.order === 'asc' ? 'desc' : 'asc' })}
+                  title="ترتيب حسب الكلاس"
+                >
                   {I18nManager.t('class')}
+                  <span className="ml-1">
+                    {sortBy?.key === 'class' && (sortBy.order === 'asc' ? '▲' : '▼')}
+                  </span>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none hover:text-red-600"
+                  onClick={() => setSortBy({ key: 'paymentType', order: sortBy?.key === 'paymentType' && sortBy.order === 'asc' ? 'desc' : 'asc' })}
+                  title="ترتيب حسب نوع الدفع"
+                >
                   {I18nManager.t('paymentType')}
+                  <span className="ml-1">
+                    {sortBy?.key === 'paymentType' && (sortBy.order === 'asc' ? '▲' : '▼')}
+                  </span>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none hover:text-red-600"
+                  onClick={() => setSortBy({ key: 'lastPaymentDate', order: sortBy?.key === 'lastPaymentDate' && sortBy.order === 'asc' ? 'desc' : 'asc' })}
+                  title="ترتيب حسب آخر تاريخ دفع"
+                >
                   {I18nManager.t('lastPaymentDate')}
+                  <span className="ml-1">
+                    {sortBy?.key === 'lastPaymentDate' && (sortBy.order === 'asc' ? '▲' : '▼')}
+                  </span>
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   {I18nManager.t('amountPaid')}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none hover:text-red-600"
+                  onClick={() => setSortBy({ key: 'paymentStatus', order: sortBy?.key === 'paymentStatus' && sortBy.order === 'asc' ? 'desc' : 'asc' })}
+                  title="ترتيب حسب الحالة"
+                >
                   {I18nManager.t('status')}
+                  <span className="ml-1">
+                    {sortBy?.key === 'paymentStatus' && (sortBy.order === 'asc' ? '▲' : '▼')}
+                  </span>
                 </th>
                 {canWrite && (
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
